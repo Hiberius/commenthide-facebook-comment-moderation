@@ -425,6 +425,21 @@ offline Graph API.
 
 ---
 
+## The skill behind it
+
+The rule engine and the Graph API reasoning in this project are packaged as an Agent
+Skill, usable on any stack:
+
+**[ad-comment-moderation](https://github.com/Hiberius/ad-comment-moderation)** — the seven
+rule kinds, why allow rules must run first, and where the comments on a dark post actually
+live (`effective_object_story_id`, which is what stops most people before they start).
+
+```
+npx skills add Hiberius/ad-comment-moderation
+```
+
+It is one of [ten](https://github.com/Hiberius/hiberius-skills) built the same way.
+
 ## Hire me
 
 I build tools like this one — performance marketing systems, internal automation, and
