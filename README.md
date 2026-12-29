@@ -389,6 +389,11 @@ npx skills add Hiberius/ad-comment-moderation
 
 It is one of [ten](https://github.com/Hiberius/hiberius-skills) built the same way.
 
+## Works well with
+
+- [Post generator](https://github.com/Hiberius/instagram-facebook-post-generator) learns your style from your website and keeps making Instagram and Facebook posts
+- [Comment judge](https://github.com/Hiberius/ad-comment-moderation) lets your AI agent read a pile of comments and say which are spam, and why
+
 ## Who makes this
 
 [Generation L](https://generationl.agency/?utm_source=github&utm_campaign=commenthide-facebook-comment-moderation) is a lead generation agency in València, run by Christian Calabrò, in design and marketing since 2009. We draw the ads, build the pages and write the code. We run Facebook and Instagram ads for businesses, comments included.
