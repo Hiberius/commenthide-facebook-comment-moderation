@@ -1,29 +1,14 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="CommentHide — self-hosted Facebook comment moderation on Cloudflare Workers" src="assets/hero-dark.svg" width="100%">
-  </picture>
-</p>
+<p><picture><source media="(max-width: 767px)" srcset=".github/cover-phone.webp"><img src=".github/cover.webp" width="100%" alt="Wipe the spam, keep the buyers. A pencil eraser rubs out the comment You won, click here. The two comments from people who want to buy stay."></picture></p>
 
-<p align="center">
-  <a href="https://github.com/Hiberius/commenthide-facebook-comment-moderation/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Hiberius/commenthide-facebook-comment-moderation/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="MIT licensed" src="https://img.shields.io/badge/license-MIT-5eead4"></a>
-  <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-818cf8">
-  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-c084fc">
-  <img alt="313 tests" src="https://img.shields.io/badge/tests-313%20passing-34d399">
-  <img alt="No tracking" src="https://img.shields.io/badge/telemetry-none-8f9bb8">
-</p>
+# CommentHide: hide spam comments on Facebook automatically
 
-# CommentHide — Self-Hosted Facebook Comment Moderation
+Spam, scams and stray links under your Facebook ads disappear within a minute, and the questions of real customers stay. It runs in your own Cloudflare account, usually for free, and nobody else holds the keys to your Page.
 
-**Automatically hide spam, scam and link-drop comments on your Facebook Page posts.**
-CommentHide is an open-source Facebook comment moderation tool that runs as a single
-Cloudflare Worker in your own account. A cron trigger checks your watched posts every
-minute, evaluates each new comment against a rule engine you control, and hides only
-what actually matches — through the official Meta Graph API.
+**[Set it up](#quickstart)** · [How it works](#how-it-works) · [Questions](#faq)
 
-No SaaS subscription. No third party ever sees your Page token or your comments.
+TypeScript on a single Cloudflare Worker, 313 tests, MIT.
+
+<p><picture><source media="(max-width: 767px)" srcset=".github/steps-phone.webp"><img src=".github/steps.webp" width="100%" alt="Three steps: Comments land under your ad. Every minute your rules read the new ones. Spam is hidden with a reason, and one click brings it back."></picture></p>
 
 <p align="center">
   <picture>
@@ -33,16 +18,14 @@ No SaaS subscription. No third party ever sees your Page token or your comments.
   </picture>
 </p>
 
----
-
 ## Why this exists
 
 If you run Facebook Ads, you know the pattern. A post starts performing, and within an
 hour the comments fill up with crypto bait, "check my profile" follower farms, WhatsApp
 numbers and competitors dropping links. Every one of them costs you clicks and social
-proof, and Facebook gives you no way to filter them automatically.
+proof. The word list you can set on your Page catches some of them and leaves the rest to you.
 
-The tools that solve this are subscriptions — €30 to €200 a month, per Page, with your
+The tools that solve this are subscriptions, paid every month for each Page, with your
 Page token living on someone else's server.
 
 CommentHide does the same job on infrastructure you already own. Cloudflare's free tier
@@ -51,7 +34,7 @@ typically costs nothing.
 
 | | Hosted moderation SaaS | CommentHide |
 | --- | --- | --- |
-| Cost | €30–200 / month, per Page | Free tier on Cloudflare |
+| Cost | A monthly fee for each Page | Free tier on Cloudflare |
 | Where your Page token lives | Vendor's database | Your Cloudflare account, AES-256-GCM encrypted |
 | Who can read your comments | Vendor | Nobody but you |
 | Rules | Vendor's presets | Yours, seven rule kinds, priority ordered |
@@ -60,16 +43,13 @@ typically costs nothing.
 | Undo | Sometimes | One click, per comment or in bulk |
 | Source | Closed | MIT |
 
----
+## It tells you why
 
-## What makes it different: it decides, it doesn't just delete
-
-Most "hide Facebook comments" scripts hide everything new. That is a blunt instrument —
-it buries genuine questions and honest criticism along with the spam, and it is the
-reason this category has a bad reputation.
+Most "hide Facebook comments" scripts hide everything new, so real questions and honest
+criticism go down with the spam.
 
 CommentHide evaluates every comment against your rule set and records **why** it reached
-each verdict. Here is the comment inspector on a post in **dry run** — the shipped starter
+each verdict. Here is the comment inspector on a post in **dry run**, the shipped starter
 rules, nothing customised, and nothing yet touched on Facebook:
 
 <p align="center">
@@ -82,10 +62,9 @@ rules, nothing customised, and nothing yet touched on Facebook:
 
 The crypto bait, the emoji flood and the follower farm are all marked **Would hide**, each
 labelled with the rule that caught it. *"Honestly the last bag was stale and shipping took
-nine days. Disappointed."* is marked **Would keep**, because no rule matched it — and a
-moderation tool has no business hiding that.
+nine days. Disappointed."* is marked **Would keep**, because no rule matched it.
 
-That column on the right is the part worth dwelling on. It shows what the **next check
+The column on the right shows what the **next check
 would actually do**, not what the rule set says in the abstract: a comment the tool has
 already settled reads *Already decided* rather than promising an outcome that will never
 happen. Edit a rule, reload, and see the consequence before it reaches Facebook.
@@ -93,42 +72,30 @@ happen. Edit a rule, reload, and see the consequence before it reaches Facebook.
 Leave the post in dry run for as long as you like. Switch dry run off and the very next
 check acts on exactly what the preview showed you.
 
----
-
 ## Features
 
-- **Rule engine, seven kinds** — keyword, regex, link, contact details, emoji flooding,
+- **Rule engine, seven kinds**: keyword, regex, link, contact details, emoji flooding,
   minimum length, and an author allowlist that overrides everything else.
-- **Dry run** — a watched post can evaluate and record every verdict while writing
+- **Dry run**: a watched post can evaluate and record every verdict while writing
   nothing to Facebook. Run it for a day, read the ledger, then switch it on for real.
-- **Starts from now** — activating a post records every comment already on it as seen, so
+- **Starts from now**: activating a post records every comment already on it as seen, so
   switching CommentHide on can never touch existing conversation. It is the default, it
   pages to the end rather than sampling, and a post whose baseline did not complete is
-  refused by every code path that could poll it — cron, Run now, or the Active toggle.
-- **Multiple posts** — watch as many as you like, each with its own mode and rules.
-- **Replies** — optionally includes nested replies, at no extra API cost: the comments
+  refused by every code path that could poll it: cron, Run now, or the Active toggle.
+- **Multiple posts**: watch as many as you like, each with its own mode and rules.
+- **Replies**: optionally includes nested replies, at no extra API cost: the comments
   edge returns them flattened when asked.
-- **Full audit trail** — every decision stored with its matched rule and reason.
-- **One-click undo** — restore a single comment, or every comment the tool hid on a post.
-- **Token encrypted at rest** — AES-256-GCM. It is never returned to the browser, never
+- **Full audit trail**: every decision stored with its matched rule and reason.
+- **One-click undo**: restore a single comment, or every comment the tool hid on a post.
+- **Token encrypted at rest**: AES-256-GCM. It is never returned to the browser, never
   written to a log, and never placed in a URL.
-- **Hardened by default** — CSP, CSRF double-submit tokens, rate-limited login,
+- **Hardened by default**: CSP, CSRF double-submit tokens, rate-limited login,
   HMAC-signed session cookies.
-- **Automatic retention** — old audit rows are pruned on a schedule you set.
-- **Offline development** — a bundled mock Graph API lets you run the whole thing without
+- **Automatic retention**: old audit rows are pruned on a schedule you set.
+- **Offline development**: a bundled mock Graph API lets you run the whole thing without
   a Facebook App, a Page, or a token.
 
----
-
 ## How it works
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/architecture-light.svg">
-    <img alt="CommentHide architecture: cron trigger, Worker, Meta Graph API, rule engine, D1" src="assets/architecture-dark.svg" width="100%">
-  </picture>
-</p>
 
 A Cloudflare Cron Trigger wakes the Worker every minute. For each active post it resolves
 the target once, fetches the latest comments from the Graph API, loads every already-seen
@@ -140,13 +107,7 @@ the same comment twice, and it cannot forget what it did.
 
 ### The rule engine
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/rule-engine-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/rule-engine-light.svg">
-    <img alt="Rule engine decision flow from new comment to recorded verdict" src="assets/rule-engine-dark.svg" width="100%">
-  </picture>
-</p>
+<p><picture><source media="(max-width: 767px)" srcset=".github/how-phone.webp"><img src=".github/how.webp" width="100%" alt="One comment, one decision, written down: new comment, seen before?, allow rules, your rules, keep, hide, dry run"></picture></p>
 
 Allow rules are evaluated first, always, so an allowlist can never be outranked by a
 higher-priority hide rule. Then the remaining rules run in priority order and the first
@@ -155,13 +116,13 @@ written to the ledger.
 
 | Rule kind | Pattern | Hides when |
 | --- | --- | --- |
-| `keyword` | comma-separated terms | a term appears as a whole word — case- and accent-insensitive, so `perche` matches `PERCHÈ` |
+| `keyword` | comma-separated terms | a term appears as a whole word, case- and accent-insensitive, so `perche` matches `PERCHÈ` |
 | `regex` | JS regex source | the expression matches; an invalid one is skipped, never fatal |
-| `link` | — | the text contains a URL, a bare domain, or an obfuscation like `example(dot)com` |
-| `contact` | — | it contains a phone number, an email address or an `@handle` |
-| `emoji_spam` | threshold — starter rule uses 6, falls back to 5 | the comment carries that many emoji or more |
-| `min_length` | threshold — starter rule uses 2, falls back to 3 | the trimmed comment is shorter than that |
-| `author_allow` | names or ids | the author matches — pair with the `allow` action |
+| `link` | any | the text contains a URL, a bare domain, or an obfuscation like `example(dot)com` |
+| `contact` | any | it contains a phone number, an email address or an `@handle` |
+| `emoji_spam` | threshold, starter rule uses 6, falls back to 5 | the comment carries that many emoji or more |
+| `min_length` | threshold, starter rule uses 2, falls back to 3 | the trimmed comment is shorter than that |
+| `author_allow` | names or ids | the author matches, pair with the `allow` action |
 
 Every rule carries an action (`hide`, `flag` or `allow`) and a priority. `flag` records a
 verdict and never writes to Facebook, which makes it a good way to trial a new rule on a
@@ -174,8 +135,6 @@ live post without consequences.
     <img alt="Rule set panel with the shipped starter rules" src="assets/screenshot-rules-dark.webp" width="70%">
   </picture>
 </p>
-
----
 
 ## Quickstart
 
@@ -190,7 +149,7 @@ npm run setup
 ```
 
 `npm run setup` checks your toolchain, creates `wrangler.toml` from the example, and
-generates the two random keys you need — printing the exact commands to run. Then:
+generates the two random keys you need, printing the exact commands to run. Then:
 
 ```bash
 npm run db:create            # prints your D1 database_id -> paste it into wrangler.toml
@@ -206,24 +165,24 @@ post, and leave it in dry run for a while before switching it on.
 
 ### Getting a Page Access Token
 
-CommentHide needs a **Page** Access Token — not a personal user token — with these
+CommentHide needs a **Page** Access Token, not a personal user token, with these
 permissions:
 
-- `pages_read_engagement` — read the post and its comments
-- `pages_manage_engagement` — set `is_hidden` on a comment
+- `pages_read_engagement`: read the post and its comments
+- `pages_manage_engagement`: set `is_hidden` on a comment
 
 Create an app at [developers.facebook.com](https://developers.facebook.com/), add the
 **Facebook Login for Business** or **Pages API** product, then use the
 [Graph API Explorer](https://developers.facebook.com/tools/explorer/) to issue a token
 for the Page you administer. Exchange it for a long-lived token so it does not expire in
-an hour — see [Meta's Page access token guide](https://developers.facebook.com/docs/pages/access-tokens).
+an hour: see [Meta's Page access token guide](https://developers.facebook.com/docs/pages/access-tokens).
 
 If you paste a user token that manages the Page, CommentHide resolves the correct Page
 token for you automatically through `/me/accounts`.
 
 ### Configuration
 
-Secrets — set with `wrangler secret put`, never committed:
+Secrets, set with `wrangler secret put`, never committed:
 
 | Secret | What it is |
 | --- | --- |
@@ -239,8 +198,6 @@ Public variables in `wrangler.toml`:
 | `RETENTION_DAYS` | `30` | Prune audit events older than this. `0` disables it. The comment ledger is never pruned: every row in it carries a standing decision, and deleting one would make the next check re-decide a comment it had already settled. |
 | `GRAPH_API_BASE` | unset | Development only. Points the client at a mock instead of Meta. |
 
----
-
 ## Security model
 
 The threat this project takes seriously is your Page Access Token, because it is the one
@@ -249,14 +206,14 @@ secret that could be used against you.
 - **Encrypted at rest.** AES-256-GCM with a random 12-byte IV per encryption, using a key
   that lives only as a Cloudflare secret.
 - **Write-only from the browser.** The dashboard can set the token and can never read it
-  back — not even masked. `/api/status` returns a boolean, not a value.
+  back, not even masked. `/api/status` returns a boolean, not a value.
 - **Never in a URL.** Graph reads carry it as a `Bearer` header and writes carry it in
   the form body, so it cannot land in a proxy log or an error report.
 - **Never in a log.** Every message that leaves the Graph client passes through a
   redaction pass first.
 - **Sessions** are HMAC-SHA256 signed cookies with `__Host-` prefix, `HttpOnly`,
   `Secure`, `SameSite=Strict` and a seven-day lifetime.
-- **Login is rate limited** — eight failures inside fifteen minutes locks that client for
+- **Login is rate limited**: eight failures inside fifteen minutes locks that client for
   fifteen minutes, and a locked client is refused before the password is ever compared.
 - **CSRF** is a double-submit token required on every state-changing request.
 - **CSP** is `default-src 'none'` with no external origin allowed. The dashboard loads no
@@ -266,9 +223,7 @@ secret that could be used against you.
 - **Comment text is never treated as markup.** The dashboard builds DOM nodes with
   `textContent`, so a comment containing HTML is displayed, not executed.
 
-Found something? Please open a private security advisory — see [SECURITY.md](SECURITY.md).
-
----
+Found something? Please open a private security advisory: see [SECURITY.md](SECURITY.md).
 
 ## Responsible use
 
@@ -277,17 +232,15 @@ purpose. Hidden comments are not deleted: they stay visible to their author and 
 author's friends, which is how Facebook's own hide function behaves.
 
 It is built to remove spam, scams, harassment and off-topic noise. It is not built to
-bury criticism, and the defaults reflect that — the starter rules match link drops,
+bury criticism, and the defaults reflect that: the starter rules match link drops,
 contact-detail spam, emoji floods and known scam phrasing, and nothing that resembles an
 unhappy customer. The dry run, the stated reason on every verdict and the one-click undo
 all exist so you can check that for yourself rather than take it on trust.
 
 Using it to silence legitimate feedback is a choice you would be making, not one this
 project makes for you. Please also read Meta's
-[Platform Terms](https://developers.facebook.com/terms/) — you are responsible for your
+[Platform Terms](https://developers.facebook.com/terms/): you are responsible for your
 own compliance.
-
----
 
 ## Local development
 
@@ -298,13 +251,13 @@ npm install
 cp .dev.vars.example .dev.vars     # then fill in the three values
 npm run db:apply:local
 
-npm run mock:graph                 # terminal 1 — fake Graph API on :8788
-npm run dev:mock                   # terminal 2 — the Worker, pointed at the mock
+npm run mock:graph                 # terminal 1: fake Graph API on :8788
+npm run dev:mock                   # terminal 2: the Worker, pointed at the mock
 ```
 
 Sign in, paste any non-empty string as the token, and add
 `100000000000001_200000000000001` as a post. The mock serves a deliberately mixed comment
-thread — spam, borderline cases and honest criticism — which is what the screenshots in
+thread, spam, borderline cases and honest criticism, which is what the screenshots in
 this README were captured from.
 
 Cron triggers do not fire under `wrangler dev`, so use **Run now** in the dashboard to
@@ -355,28 +308,26 @@ Every route below requires a session cookie, and every non-`GET` route requires 
 ```
 src/
 ├── index.ts            Hono app, middleware, cron handler
-├── types.ts            every shared type — the single source of truth
+├── types.ts            every shared type: the single source of truth
 ├── lib/
 │   ├── crypto.ts       AES-256-GCM, redaction, constant-time compare
 │   ├── auth.ts         sessions, CSRF, login throttling
 │   ├── security.ts     CSP and security headers
-│   ├── graph.ts        Meta Graph client — memoised target resolution
+│   ├── graph.ts        Meta Graph client: memoised target resolution
 │   ├── graph-http.ts   transport: auth placement, retry, backoff
 │   ├── graph-parse.ts  pure parsing and error copy
-│   ├── rules.ts        the rule engine — pure, no I/O
+│   ├── rules.ts        the rule engine: pure, no I/O
 │   ├── poller.ts       the poll loop
 │   ├── poll-comment.ts per-comment decision and action
 │   ├── retention.ts    scheduled pruning
 │   └── storage/        one D1 module per table
 ├── routes/             one Hono sub-app per resource
-└── ui/                 the dashboard — markup, styles, client script
+└── ui/                 the dashboard: markup, styles, client script
 ```
 
 Every file is under 400 lines, on purpose.
 
 </details>
-
----
 
 ## Roadmap
 
@@ -386,7 +337,7 @@ Every file is under 400 lines, on purpose.
 - Optional Slack or email digest of what was hidden
 - Per-post rule overrides in the dashboard
 
-Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## FAQ
 
@@ -400,7 +351,7 @@ on the roadmap for near-instant hiding.
 comparable endpoint, and the client is structured to allow it.
 
 **Will this get my Page banned?** It uses documented Graph API endpoints with the
-permissions Meta grants for exactly this purpose. Keep within the rate limits — the
+permissions Meta grants for exactly this purpose. Keep within the rate limits: the
 default of one poll a minute is well inside them.
 
 **Can I watch more than one post?** Yes, as many as you want, each with its own mode,
@@ -413,24 +364,22 @@ D1 free tier covers the storage many times over.
 **How many posts can one deployment watch?** The real constraint is Cloudflare's cap of
 50 outbound subrequests per invocation on the free plan (1000 on paid). CommentHide
 budgets its reads so a run always keeps requests in hand for the hides themselves, and
-warns in the activity log rather than walking into the limit — but on the free plan,
+warns in the activity log rather than walking into the limit, but on the free plan,
 plan for a handful of busy posts rather than dozens. The paid Workers plan removes the
 constraint entirely.
 
 **Does anything leave my infrastructure?** Only the calls to Meta's Graph API. There is
 no telemetry, no analytics and no third-party request of any kind.
 
-**Can I try it without a Facebook App?** Yes — `npm run mock:graph` runs a complete
+**Can I try it without a Facebook App?** Yes: `npm run mock:graph` runs a complete
 offline Graph API.
-
----
 
 ## The skill behind it
 
 The rule engine and the Graph API reasoning in this project are packaged as an Agent
 Skill, usable on any stack:
 
-**[ad-comment-moderation](https://github.com/Hiberius/ad-comment-moderation)** — the seven
+**[ad-comment-moderation](https://github.com/Hiberius/ad-comment-moderation)**: the seven
 rule kinds, why allow rules must run first, and where the comments on a dark post actually
 live (`effective_object_story_id`, which is what stops most people before they start).
 
@@ -440,17 +389,11 @@ npx skills add Hiberius/ad-comment-moderation
 
 It is one of [ten](https://github.com/Hiberius/hiberius-skills) built the same way.
 
-## Hire me
+## Who makes this
 
-I build tools like this one — performance marketing systems, internal automation, and
-products on the Cloudflare edge stack. If you need something similar built properly,
-I take on freelance and contract work.
+[Generation L](https://generationl.agency/?utm_source=github&utm_campaign=commenthide-facebook-comment-moderation) is a lead generation agency in València, run by Christian Calabrò, in design and marketing since 2009. We draw the ads, build the pages and write the code. We run Facebook and Instagram ads for businesses, comments included.
 
-**[Christian Calabro — github.com/Hiberius](https://github.com/Hiberius)**
-
-Performance marketing · media buying · TypeScript · Cloudflare Workers · Next.js · Python
-
----
+**[Get a proposal](https://generationl.agency/get-a-proposal?utm_source=github&utm_campaign=commenthide-facebook-comment-moderation)** or write to [christian@generationl.agency](mailto:christian@generationl.agency). Christian answers.
 
 ## License
 
