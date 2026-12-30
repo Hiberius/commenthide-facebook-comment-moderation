@@ -1,4 +1,4 @@
-<p><picture><source media="(max-width: 767px)" srcset=".github/cover-phone.webp"><img src=".github/cover.webp" width="100%" alt="Wipe the spam, keep the buyers. A pencil eraser rubs out the comment You won, click here. The two comments from people who want to buy stay."></picture></p>
+<p><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 767px)" srcset=".github/cover-still-phone.webp"><source media="(prefers-reduced-motion: reduce)" srcset=".github/cover-still.webp"><source media="(max-width: 767px)" srcset=".github/cover-phone.webp"><img src=".github/cover.webp" width="100%" alt="Wipe the spam, keep the buyers. A pencil eraser rubs out the comment You won, click here. The two comments from people who want to buy stay."></picture></p>
 
 # CommentHide: hide spam comments on Facebook automatically
 
